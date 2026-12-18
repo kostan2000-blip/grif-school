@@ -39,7 +39,7 @@ THE SOFTWARE.
  let unlocked=false;
  async function download(response){
   if(!response.body?.getReader)return new Uint8Array(await response.arrayBuffer());
-  const reader=response.body.getReader(),data=new Uint8Array(12442304);
+  const reader=response.body.getReader(),data=new Uint8Array(12454206);
   let n=0;
   bar.max=data.length;bar.value=0;
   while(true){
@@ -55,7 +55,7 @@ THE SOFTWARE.
  try{
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'='),key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,a=>a.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   let sessionKey=null,guest=false,who=0;
-  for(const token of ["65FjbmiaTbUVmp9SFFf6bc0w2ssRWh0YVGQ1k2dCu66kanylFPfzfEzR2b2sehgFMKNbqsUh0nURgPGY", "Awy9Yg2bigskpWSn3ATWPDL5EXrsRj3ai78mAqGls2+e0q5phT4BpJ1W50uIJuxtI/2WG78ZMhkYCsfd"]){
+  for(const token of ["4HU+5atgDI3y8I/q0HIcBRYVbXs0lapGlrCAait04W0dOfqhdo5yAAESi8EsPrLhM4zLSjy4To0xCVRj", "d3C7o6ItNnh7qB15NOP9WA3c4KxovMK9OSOw63NOCHbHrzj4UaUnPEwu3Qr6Rcv3AZPOtxblw97LmbOC"]){
    guest=who++>0;
    try{
     const w=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
@@ -65,7 +65,7 @@ THE SOFTWARE.
   }
   if(!sessionKey)throw new DOMException('No access','OperationError');
   unlocked=true;
-  const response=await fetch('course.bin?v=2d06bc424cf9e33e',{referrerPolicy:'no-referrer',credentials:'omit'});
+  const response=await fetch('course.bin?v=a7f6f498111373e0',{referrerPolicy:'no-referrer',credentials:'omit'});
   if(!response.ok)throw Error('network');
   const data=await download(response);
   const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},sessionKey,data.subarray(12));
@@ -73,8 +73,8 @@ THE SOFTWARE.
   document.open();window.grifGuest=guest;document.write(html);document.close()
  }catch(e){
   const link=new URL(location.href);
-  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='2d06bc424cf9e33e'){
-   link.searchParams.set('refresh','2d06bc424cf9e33e');location.replace(link.href);return
+  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='a7f6f498111373e0'){
+   link.searchParams.set('refresh','a7f6f498111373e0');location.replace(link.href);return
   }
   el.textContent=!unlocked&&e.name==='OperationError'?'Не удалось открыть школу. Используйте личную ссылку целиком.':'Не удалось загрузить школу. Проверьте подключение к интернету.';bar.hidden=true;document.getElementById('retry').hidden=false;window.addEventListener('hashchange',()=>location.reload())
  }
