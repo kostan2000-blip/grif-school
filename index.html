@@ -11,8 +11,9 @@
  el.textContent='Открываю школу…';bar.hidden=false;
  try{
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'='),key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,a=>a.charCodeAt(0)),'AES-GCM',false,['decrypt']);
-  let sessionKey=null;
-  for(const token of ["XrIKkYdvXfZ29afjh82sJP+2kH0BVBmJjcpUgdYaNG8IjmEl4Qupx6Uyk5U/8uM4qWidFIY9JpwaK0TI", "H8CSHpFJBmRoTgfVfTURhc8biZHZxLZO0y/VeADWwN+X65CbtRDEp8aKUbfFGnqS3Y9a6HXFjOBHX+d9"]){
+  let sessionKey=null,guest=false,who=0;
+  for(const token of ["9HSCHWlRIyEPTsOWHJB0BOK+uHH+PTsuRSO2RxeGXiJuqt2bVFeyMgmrpnjyoHvVbr/GCPKNfA5Sh2ZA", "/aw2B7p0mGBRgQF+RHBSI8jb04PDNNTQt1zVg7Pl5hvLnEXAGBtF6g5GaVZEFMO5KU9UUFdJWVQA3vz2"]){
+   guest=who++>0;
    try{
     const w=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
     const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:w.subarray(0,12)},key,w.subarray(12));
@@ -20,10 +21,10 @@
    }catch{}
   }
   if(!sessionKey)throw new DOMException('No access','OperationError');
-  const response=await fetch('course.bin?v=e21777f7679b383f',{referrerPolicy:'no-referrer',credentials:'omit'});
+  const response=await fetch('course.bin?v=e5b4cf84cbbb8a8d',{referrerPolicy:'no-referrer',credentials:'omit'});
   if(!response.ok)throw Error('network');
   const data=new Uint8Array(await response.arrayBuffer()),dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},sessionKey,data.subarray(12)),html=new TextDecoder('utf-8',{fatal:true}).decode(dec);
-  document.open();document.write(html);document.close()
+  document.open();window.grifGuest=guest;document.write(html);document.close()
  }catch(e){
   el.textContent=e.name==='OperationError'?'Не удалось открыть школу. Используйте личную ссылку целиком.':'Не удалось загрузить школу. Проверьте подключение к интернету.';bar.hidden=true;document.getElementById('retry').hidden=false;window.addEventListener('hashchange',()=>location.reload())
  }
