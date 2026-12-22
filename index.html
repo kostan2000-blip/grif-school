@@ -37,11 +37,11 @@ THE SOFTWARE.
  let el=document.getElementById('message'),bar=document.getElementById('progress');
  el.textContent='Открываю школу…';bar.hidden=false;
  let unlocked=false;
- const courseHeadBytes=34246398;
- const pieceEnds=[37052153, 39857899, 42458639, 45059370, 47793648, 50527917, 53574396, 56620866, 59286805, 61952735, 64174802, 66396860, 69278463, 72160057, 74760793, 77361520, 79841263, 82320997, 85457139, 88593272, 90498113, 92402945];
+ const courseHeadBytes=34882801;
+ const pieceEnds=[37688556, 40494302, 43095042, 45695773, 48430051, 51164320, 54210799, 57257269, 59923208, 62589138, 64811205, 67033263, 69914866, 72796460, 75397196, 77997923, 80477666, 82957400, 86093542, 89229675, 91134516, 93039348];
  const courseBytes=pieceEnds.at(-1);
  async function downloadRange(start,end,signal,progress=false){
-  const response=await fetch('course.bin?v=0f86a1724514c69c',{
+  const response=await fetch('course.bin?v=c1f9bf45bf1b2935',{
    headers:{Range:'bytes='+start+'-'+(end-1)},referrerPolicy:'no-referrer',credentials:'omit',signal
   });
   if(response.status!==206&&response.status!==200)throw Error('network');
@@ -84,7 +84,7 @@ THE SOFTWARE.
  try{
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'='),key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,a=>a.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   let sessionKey=null,guest=false,who=0;
-  for(const token of ["3znWE9J0vqCxwc/9avXLXaLTHmJIjbJH2PGcVKKkLgjX67b6ts16pWGAP8zXZElpF3Drdn44jn+L7u9G", "JAFU4izt0TOaHKjQMwgc8xqgMgv68RIn4zqqAb37dCwDbXhJtR3RHZ4q+SAzTT5Q770Zw5eAuq0NX0xl"]){
+  for(const token of ["Hl1HREfhBwk/MJnUL6xQ70dPWVbupjWQpGsNYpVYDUhZuJLtjTNVEZcZs8M0Icfj3LaLeqpikCN98atr", "GvCxPeNaYCKMEfVEonrOX7uaExB9A5oVHHPebSnnv23qO1DtUkSzEQV9c5dL1fJQFU8grKuzfUHSFpXB"]){
    guest=who++>0;
    try{
     const w=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
@@ -113,8 +113,8 @@ THE SOFTWARE.
   document.open();window.grifGuest=guest;window.grifPieces=Object.freeze({get});document.write(html);document.close()
  }catch(e){
   const link=new URL(location.href);
-  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='0f86a1724514c69c'){
-   link.searchParams.set('refresh','0f86a1724514c69c');location.replace(link.href);return
+  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='c1f9bf45bf1b2935'){
+   link.searchParams.set('refresh','c1f9bf45bf1b2935');location.replace(link.href);return
   }
   el.textContent=!unlocked&&e.name==='OperationError'?'Не удалось открыть школу. Используйте личную ссылку целиком.':'Не удалось загрузить школу. Проверьте подключение к интернету.';bar.hidden=true;document.getElementById('retry').hidden=false;window.addEventListener('hashchange',()=>location.reload())
  }
