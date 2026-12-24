@@ -37,11 +37,11 @@ THE SOFTWARE.
  let el=document.getElementById('message'),bar=document.getElementById('progress');
  el.textContent='Открываю школу…';bar.hidden=false;
  let unlocked=false;
- const courseHeadBytes=34943122;
- const pieceEnds=[37748877, 40554623, 43155363, 45756094, 48490372, 51224641, 54271120, 57317590, 59983529, 62649459, 64871526, 67093584, 69975187, 72856781, 75457517, 78058244, 80537987, 83017721, 86153863, 89289996, 91194837, 93099669, 94170774, 94835219, 95428970, 96032957, 96563774, 97007477, 97495404, 97843617, 98206946];
+ const courseHeadBytes=34952277;
+ const pieceEnds=[37758032, 40563778, 43164518, 45765249, 48499527, 51233796, 54280275, 57326745, 59992684, 62658614, 64880681, 67102739, 69984342, 72865936, 75466672, 78067399, 80547142, 83026876, 86163018, 89299151, 91203992, 93108824, 94179929, 94844374, 95438125, 96042112, 96572929, 97016632, 97504559, 97852772, 98216101];
  const courseBytes=pieceEnds.at(-1);
  async function downloadRange(start,end,signal,progress=false){
-  const response=await fetch('course.bin?v=0020d03ebfa28c33',{
+  const response=await fetch('course.bin?v=9a815bdf77b20693',{
    headers:{Range:'bytes='+start+'-'+(end-1)},referrerPolicy:'no-referrer',credentials:'omit',signal
   });
   if(response.status!==206&&response.status!==200)throw Error('network');
@@ -84,7 +84,7 @@ THE SOFTWARE.
  try{
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'='),key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,a=>a.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   let sessionKey=null,guest=false,who=0;
-  for(const token of ["80s/CllAwEyYtgdVPJWJ910yPmsIPlfwiPMzcswiMv1MsESVOGARui+UUaXLKAwSItDodPeSGI4cC+c/", "HI6axkJ+fspzU59i1ZMmX5NOeWutNurMDHjdjd6pMLycxlBKFr1iIvRk8lSN8JwhvFC0rx4q1Y4MN0yD"]){
+  for(const token of ["hrS9O/01b/RuNfVAoRGYyS5RV5cQL/xQKFRms4Fesc32F+nFEnjPVRs88bb65sIXjqViLondQbC05F/B", "ZgG35E9AL3fwYg98DX8eI+BvyFVQsdbnmfF/hmzsRwVZyh3Qnc014yWdsigfLEyw0A9flotwGUBYYITz"]){
    guest=who++>0;
    try{
     const w=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
@@ -123,8 +123,8 @@ THE SOFTWARE.
   document.open();window.grifGuest=guest;window.grifPieces=Object.freeze({get});window.grifVoices=Object.freeze({get:getVoice});document.write(html);document.close()
  }catch(e){
   const link=new URL(location.href);
-  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='0020d03ebfa28c33'){
-   link.searchParams.set('refresh','0020d03ebfa28c33');location.replace(link.href);return
+  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='9a815bdf77b20693'){
+   link.searchParams.set('refresh','9a815bdf77b20693');location.replace(link.href);return
   }
   el.textContent=!unlocked&&e.name==='OperationError'?'Не удалось открыть школу. Используйте личную ссылку целиком.':'Не удалось загрузить школу. Проверьте подключение к интернету.';bar.hidden=true;document.getElementById('retry').hidden=false;window.addEventListener('hashchange',()=>location.reload())
  }
