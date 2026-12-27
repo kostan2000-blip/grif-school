@@ -37,11 +37,10 @@ THE SOFTWARE.
  let el=document.getElementById('message'),bar=document.getElementById('progress');
  el.textContent='Открываю школу…';bar.hidden=false;
  let unlocked=false;
- const courseHeadBytes=34952277;
- const pieceEnds=[37758032, 40563778, 43164518, 45765249, 48499527, 51233796, 54280275, 57326745, 59992684, 62658614, 64880681, 67102739, 69984342, 72865936, 75466672, 78067399, 80547142, 83026876, 86163018, 89299151, 91203992, 93108824, 94179929, 94844374, 95438125, 96042112, 96572929, 97016632, 97504559, 97852772, 98216101];
- const courseBytes=pieceEnds.at(-1);
+ const courseHeadBytes=35382728;
+ const courseBytes=courseHeadBytes;
  async function downloadRange(start,end,signal,progress=false){
-  const response=await fetch('course.bin?v=9a815bdf77b20693',{
+  const response=await fetch('course.bin?v=87b9c4f4cf6cad96',{
    headers:{Range:'bytes='+start+'-'+(end-1)},referrerPolicy:'no-referrer',credentials:'omit',signal
   });
   if(response.status!==206&&response.status!==200)throw Error('network');
@@ -84,7 +83,7 @@ THE SOFTWARE.
  try{
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'='),key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,a=>a.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   let sessionKey=null,guest=false,who=0;
-  for(const token of ["hrS9O/01b/RuNfVAoRGYyS5RV5cQL/xQKFRms4Fesc32F+nFEnjPVRs88bb65sIXjqViLondQbC05F/B", "ZgG35E9AL3fwYg98DX8eI+BvyFVQsdbnmfF/hmzsRwVZyh3Qnc014yWdsigfLEyw0A9flotwGUBYYITz"]){
+  for(const token of ["R8Ykrl31MkmL2+TLuZm2CyH5W2+4UGgCphjyJkupY4NuX9dE3DMQXpJjGDY84yEnhV9cKxzdQWArigJi", "9lxhsNKmqIiMVQQT3QTGmuVmGjYVvFX6H+osYgkpGS++mAFXmUv1IXBV0n/tda/rgsAaPDSSVxnz6oeS"]){
    guest=who++>0;
    try{
     const w=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
@@ -96,35 +95,51 @@ THE SOFTWARE.
   unlocked=true;
   const data=await downloadRange(0,courseHeadBytes,undefined,true);
   const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},sessionKey,data.subarray(12));
-  const html=new TextDecoder('utf-8',{fatal:true}).decode(pako.ungzip(new Uint8Array(dec)));
-  const voiceSlugs=['improv','reprise','today','course','books','alex','mind','fitness','tech'];
-  const getRangeBlock=async(index,filename,signal)=>{
-   const start=index?pieceEnds[index-1]:courseHeadBytes;
-   const block=await downloadRange(start,pieceEnds[index],signal);
-   if(signal?.aborted)throw signal.reason||new DOMException('Aborted','AbortError');
-   const audio=await crypto.subtle.decrypt({
-    name:'AES-GCM',iv:block.subarray(0,12),additionalData:new TextEncoder().encode(filename)
-   },sessionKey,block.subarray(12));
-   if(signal?.aborted)throw signal.reason||new DOMException('Aborted','AbortError');
-   return audio
+  const mw=Uint8Array.from(atob(["gIIpPx8Nfxb47V3GOV+QhBZ7OcoNz/mLfhNXwVXdWyjjH66yolduUB6a8Q/ybpe3qWJvX8/S89Pgf3sR", "KHMK7dUp5X+hJ7j4ddIb7WVo/rRAaylMVzx/kLh5EcnsZXlhrngIAzjMFf2vPzTZGOwYRf6VmuGBc7iX"][who-1]),c=>c.charCodeAt(0));
+  const encoder=new TextEncoder();
+  const rawMedia=await crypto.subtle.decrypt({name:'AES-GCM',iv:mw.subarray(0,12),additionalData:encoder.encode('Grif media v1')},key,mw.subarray(12));
+  const mediaKey=await crypto.subtle.importKey('raw',rawMedia,'AES-GCM',false,['decrypt']);
+  const payload=pako.ungzip(new Uint8Array(dec)),sep=payload.indexOf(10);
+  if(sep<1)throw Error('revision');
+  const decode=b=>new TextDecoder('utf-8',{fatal:true}).decode(b);
+  const index=Object.freeze(JSON.parse(decode(payload.subarray(0,sep))));
+  const html=decode(payload.subarray(sep+1));
+  const abort=signal=>{if(signal?.aborted)throw signal.reason||new DOMException('Aborted','AbortError')};
+  const getFor=pattern=>async(filename,signal)=>{
+   abort(signal);
+   if(typeof filename!=='string'||!pattern.test(filename)||!Object.prototype.hasOwnProperty.call(index,filename))throw new TypeError('Unknown audio');
+   const file=index[filename];
+   if(!/^[a-f0-9]{64}\.bin$/.test(file))throw Error('revision');
+   const url=new URL('media/'+file,location.href).href;
+   let cache=null,cached;
+   try{cache=await caches.open('grif-audio-v1');cached=await cache.match(url)}catch{}
+   const open=async r=>{
+    const block=new Uint8Array(await r.arrayBuffer());
+    abort(signal);
+    const result=await crypto.subtle.decrypt({name:'AES-GCM',iv:block.subarray(0,12),additionalData:encoder.encode(file)},mediaKey,block.subarray(12));
+    abort(signal);
+    return result
+   };
+   if(cached){
+    try{return await open(cached)}catch{abort(signal);try{await cache.delete(url)}catch{}}
+   }
+   abort(signal);
+   const r=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:cached?'reload':'default'});
+   if(r.status!==200)throw Error('network');
+   const copy=cache?r.clone():null;
+   const audio=await open(r);
+   if(copy)try{await cache.put(url,copy)}catch{}
+   abort(signal);return audio
   };
-  const get=async(filename,signal)=>{
-   const match=typeof filename==='string'&&/^Y(0[1-9]|1[01])-(full|minus)\.mp3$/.exec(filename);
-   if(!match||match[0]!==filename)throw new TypeError('Unknown piece recording');
-   const index=(Number(match[1])-1)*2+Number(match[2]==='minus');
-   return getRangeBlock(index,filename,signal)
-  };
-  const getVoice=async(filename,signal)=>{
-   const match=typeof filename==='string'&&/^V-([a-z]+)\.mp3$/.exec(filename);
-   const pos=match?voiceSlugs.indexOf(match[1]):-1;
-   if(pos<0||match[0]!==filename)throw new TypeError('Unknown voice briefing');
-   return getRangeBlock(22+pos,filename,signal)
-  };
-  document.open();window.grifGuest=guest;window.grifPieces=Object.freeze({get});window.grifVoices=Object.freeze({get:getVoice});document.write(html);document.close()
+  document.open();window.grifGuest=guest;
+  window.grifPieces=Object.freeze({get:getFor(/^Y\d\d-(full|minus)\.mp3$/)});
+  window.grifVoices=Object.freeze({get:getFor(/^V-[a-z]+\.mp3$/)});
+  window.grifLessons=Object.freeze({get:getFor(/^B\d\d-(full|minus)\.mp3$/)});
+  document.write(html);document.close()
  }catch(e){
   const link=new URL(location.href);
-  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='9a815bdf77b20693'){
-   link.searchParams.set('refresh','9a815bdf77b20693');location.replace(link.href);return
+  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='87b9c4f4cf6cad96'){
+   link.searchParams.set('refresh','87b9c4f4cf6cad96');location.replace(link.href);return
   }
   el.textContent=!unlocked&&e.name==='OperationError'?'Не удалось открыть школу. Используйте личную ссылку целиком.':'Не удалось загрузить школу. Проверьте подключение к интернету.';bar.hidden=true;document.getElementById('retry').hidden=false;window.addEventListener('hashchange',()=>location.reload())
  }
