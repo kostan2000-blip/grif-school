@@ -37,9 +37,9 @@ THE SOFTWARE.
  let el=document.getElementById('message'),bar=document.getElementById('progress');
  el.textContent='Открываю школу…';bar.hidden=false;
  let unlocked=false;
- const courseHeadBytes=35538498;
+ const courseHeadBytes=35542351;
  const courseBytes=courseHeadBytes;
- const courseUrl='course.bin?v=6a8a905e0a049d03';
+ const courseUrl='course.bin?v=c645bcc444fa0928';
  async function downloadOnce(start,end,outerSignal,progress,into,baseOffset){
   const ctrl=new AbortController();
   let timer=setTimeout(()=>ctrl.abort(),20000),written=baseOffset;
@@ -116,7 +116,7 @@ THE SOFTWARE.
  try{
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'='),key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,a=>a.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   let sessionKey=null,guest=false,who=0;
-  for(const token of ["KVveDvpbqkS9iv6PfrvEZN1emciEPQhnkXP/yrGPXQA6giTH9Zd6Dz+acEF8FG75+spwxbHQyx6KQYc1", "hC5gzYAV/mtyXfsPyAJkYVEInKAk8O4nyt6otzeHeXUF4YezsVJJjqefpxS1P+jOIZ2ReaCGvESWrOC8"]){
+  for(const token of ["hkhUWVI7c4qj55fY9Aec+IE/nIQfJfue6l8Wy98OmDYGHHxwb9glbTGoGhlf5+njROLj05yKxTRlu0XA", "ZF453PG1WCn3LRMcUH922pLKHIffKbM7yq8J9LOA+ySwqLPiqL4SqAinSsgtyW5YbIBPSZ8MVlsFCyiY"]){
    guest=who++>0;
    try{
     const w=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
@@ -148,7 +148,7 @@ THE SOFTWARE.
    }
    data=null;
   }
-  const mw=Uint8Array.from(atob(["4qZVdZVIpf1YlKyZzwTSfdFalRmlJAabE0QHPm9aErqNKeR6q+Alh9uM9bt4U0AETDLthNeN0rj4QOVM", "pE1O5s3LX70vjaaM6Gsh2NWWsbRtybtfa9cEvSOwNWG2p3jKiCDxFK5vfjWhgkSUU3Vfp3vgWCLBU2xw"][who-1]),c=>c.charCodeAt(0));
+  const mw=Uint8Array.from(atob(["EZX7B2JXsGswgffBczz0JRkOKnABQEGXVFK+8Y+2TgldrW1E3r7oIGEBv4NY99cl1Td66D+72LVX4M41", "QYh1l8gPU+4BqwaOaTB+gO1FNTONKpzC0aURoVbXdfZc8C70jkrLCKhc6zt8n/D4XkN4kxhblgLNQyrF"][who-1]),c=>c.charCodeAt(0));
   const encoder=new TextEncoder();
   const rawMedia=await crypto.subtle.decrypt({name:'AES-GCM',iv:mw.subarray(0,12),additionalData:encoder.encode('Grif media v1')},key,mw.subarray(12));
   const mediaKey=await crypto.subtle.importKey('raw',rawMedia,'AES-GCM',false,['decrypt']);
@@ -192,8 +192,8 @@ THE SOFTWARE.
   document.write(html);document.close()
  }catch(e){
   const link=new URL(location.href);
-  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='6a8a905e0a049d03'){
-   link.searchParams.set('refresh','6a8a905e0a049d03');location.replace(link.href);return
+  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='c645bcc444fa0928'){
+   link.searchParams.set('refresh','c645bcc444fa0928');location.replace(link.href);return
   }
   el.textContent=!unlocked&&e.name==='OperationError'?'Не удалось открыть школу. Используйте личную ссылку целиком.':'Не удалось загрузить школу. Проверьте подключение к интернету.';bar.hidden=true;document.getElementById('retry').hidden=false;window.addEventListener('hashchange',()=>location.reload())
  }
