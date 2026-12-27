@@ -37,10 +37,10 @@ THE SOFTWARE.
  let el=document.getElementById('message'),bar=document.getElementById('progress');
  el.textContent='Открываю школу…';bar.hidden=false;
  let unlocked=false;
- const courseHeadBytes=35512225;
+ const courseHeadBytes=35536889;
  const courseBytes=courseHeadBytes;
  async function downloadRange(start,end,signal,progress=false){
-  const response=await fetch('course.bin?v=2d01cad0971f7a0c',{
+  const response=await fetch('course.bin?v=62a134315b3dc054',{
    headers:{Range:'bytes='+start+'-'+(end-1)},referrerPolicy:'no-referrer',credentials:'omit',signal
   });
   if(response.status!==206&&response.status!==200)throw Error('network');
@@ -83,7 +83,7 @@ THE SOFTWARE.
  try{
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'='),key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,a=>a.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   let sessionKey=null,guest=false,who=0;
-  for(const token of ["zADTLXciul1GdgAuYNKWlDqSiLG+kCSddjOCKL61B9n38oky0qxdg61v6IHRxHhE4l2OWHujc20QY9k+", "n2U/NGASpcdXLMfS1xmUkSWvGOlyb+5qfWDecjDWhGoE+YyFXHDszjqD2BiXhXp21Yz7uBdM/7C2wn8c"]){
+  for(const token of ["07x3CdjcWJfJIU6x2XYTW72rvmLAFVfQcK9/r2nwFJ21ch0n72xfuvTQzrPNhuH98plKOspvfAkDh5p/", "sPVZuvlmShTBeRu1sEfCW25homsQJCMoiJHrE257TCgwn2yvpNND3JKWvSSqq/mXnKpCKOBpIbymhQiY"]){
    guest=who++>0;
    try{
     const w=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
@@ -95,7 +95,7 @@ THE SOFTWARE.
   unlocked=true;
   const data=await downloadRange(0,courseHeadBytes,undefined,true);
   const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},sessionKey,data.subarray(12));
-  const mw=Uint8Array.from(atob(["3pCwgwAhnAGv4yckCUxE3drNgUZWvH/SvOl6+7qYm2fBddWzeKxWCtvy97yWswsYjbR/LHSxHq+Jn3iu", "ck4kmvpHLsBEg9KSurtv9LCfrB+NZi4r4C2H7+6Oy4lZGVWqA/Hu20YwPQIwua1Iiykf9KXln4qVmMjx"][who-1]),c=>c.charCodeAt(0));
+  const mw=Uint8Array.from(atob(["rs7EIHGKS5FqcYz6zWnEDraU8gwEbwIhYH1X56kiANuW7lXQREHCvAVZWD7oPY3OKrLxKThjyg1wkTX3", "O2YcPEUXR+KcnOWYB0RroYM9KqH0bTRLw04j181RugNh18h4bWLd7g/G2IB1KFtF0wHM8YSR0/HXBIRH"][who-1]),c=>c.charCodeAt(0));
   const encoder=new TextEncoder();
   const rawMedia=await crypto.subtle.decrypt({name:'AES-GCM',iv:mw.subarray(0,12),additionalData:encoder.encode('Grif media v1')},key,mw.subarray(12));
   const mediaKey=await crypto.subtle.importKey('raw',rawMedia,'AES-GCM',false,['decrypt']);
@@ -134,12 +134,12 @@ THE SOFTWARE.
   document.open();window.grifGuest=guest;
   window.grifPieces=Object.freeze({get:getFor(/^Y\d\d-(full|minus)\.mp3$/)});
   window.grifVoices=Object.freeze({get:getFor(/^V-[a-z]+\.mp3$/)});
-  window.grifLessons=Object.freeze({get:getFor(/^B(?:0[1-9]|10)(?:-etude)?-(full|minus)\.mp3$/)});
+  window.grifLessons=Object.freeze({get:getFor(/^B(?:0[1-9]|1[0-2])(?:-etude)?-(full|minus)\.mp3$/)});
   document.write(html);document.close()
  }catch(e){
   const link=new URL(location.href);
-  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='2d01cad0971f7a0c'){
-   link.searchParams.set('refresh','2d01cad0971f7a0c');location.replace(link.href);return
+  if(unlocked && (e.name==='OperationError'||e.message==='revision') && link.searchParams.get('refresh')!=='62a134315b3dc054'){
+   link.searchParams.set('refresh','62a134315b3dc054');location.replace(link.href);return
   }
   el.textContent=!unlocked&&e.name==='OperationError'?'Не удалось открыть школу. Используйте личную ссылку целиком.':'Не удалось загрузить школу. Проверьте подключение к интернету.';bar.hidden=true;document.getElementById('retry').hidden=false;window.addEventListener('hashchange',()=>location.reload())
  }
